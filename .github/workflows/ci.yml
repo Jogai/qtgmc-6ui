@@ -30,7 +30,7 @@ jobs:
       - name: Lint
         run: |
           # tool versions are pinned so a new release cannot turn the checks red; bump them on purpose
-          uvx ruff@0.17.2 check .
+          uvx ruff@0.17.6 check .
           uvx --from actionlint-py==1.7.12.25 actionlint
           uvx --from shellcheck-py==0.11.0.1 shellcheck --severity=warning packaging/*.sh packaging/qtgmc-6ui.launcher
 
@@ -46,7 +46,7 @@ jobs:
           # what Arch provides (excluded from uv.lock) comes from PyPI here; --no-config because
           # [tool.uv] exclude-dependencies of this repo would skip exactly these packages
           uv pip install --no-config --python /tmp/venv/bin/python -r /tmp/locked.txt \
-            psutil platformdirs numpy rich cattrs attrs tomli-w typing-extensions pytest pytest-cov mypy VapourSynth
+            psutil platformdirs numpy rich cattrs attrs tomli-w typing-extensions pytest==9.2.0 pytest-cov==7.1.0 mypy==2.4.1 VapourSynth
 
       - name: Type check
         run: /tmp/venv/bin/python -m mypy
