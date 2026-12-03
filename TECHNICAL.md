@@ -30,14 +30,14 @@ Bundled native VapourSynth plugins (built in `build()`, installed to `/usr/lib/q
 |---|---|---|---|
 | akarin | 1.5.0, GitHub tag (Jaded-Encoding-Thaumaturgy) | LGPL-3.0-only (SwiftShader Reactor: Apache-2.0) | Expr/PropExpr for vsjetpack; not in repos. Built against `llvm22` (its meson refuses llvm 23) |
 | resize2 | 0.5.1, GitHub tag + patched zimg and graphengine (pinned commits) | LGPL-2.1-only (zimg, graphengine: WTFPL) | vskernels bob resizer; needs a patched zimg linked statically, so the repo `zimg` cannot replace it |
-| mvutensils | v9, GitHub tag (myrsloik) | GPL-2.0-or-later | motion analysis for QTempGaussMC. Pinned to v9: v10 breaks vsjetpack 2.2.6. The recipe applies the `std::isfinite` fix from v10 so that v9 builds with GCC 16 |
+| mvutensils | v9, GitHub tag (myrsloik) | GPL-2.0-or-later | motion analysis for QTempGaussMC. Pinned to v9: v10 breaks vsjetpack 2.2.x. The recipe applies the `std::isfinite` fix from v10 so that v9 builds with GCC 16 |
 | znedi3 | r3.3, GitHub tag (sekrit-twc) + graphengine, vsxx (pinned commits) + `nnedi3_weights.bin` | GPL-2.0-only (vsxx: LGPL-2.1) | default NNEDI3 bobber; not in repos |
-| zsmooth | 0.20.0, GitHub tag (adworacz), zig deps pinned, FFTW 3.3.11 static | MIT AND GPL-2.0-or-later | repair/removegrain for the lossless stage |
-| dfttest2 | plugin 11.1.0 (PyPI sdist), python module 11.0.0 (PyPI wheel) | GPL-2.0-or-later (module: GPL-3.0-or-later; vectorclass: Apache-2.0) | optional denoise only |
+| zsmooth | 0.20.1, GitHub tag (adworacz), zig deps pinned, FFTW 3.3.11 static | MIT AND GPL-2.0-or-later | repair/removegrain for the lossless stage |
+| dfttest2 | plugin 11.2.0 (PyPI sdist), python module 11.1.1 (PyPI wheel) | GPL-2.0-or-later (module: GPL-3.0-or-later; vectorclass: Apache-2.0) | optional denoise only |
 
 `vivtc` and `vszip` recipes exist in `plugins.json` but are not shipped (not needed at runtime).
 
-Bundled Python packages (pure-Python wheels from PyPI, hashes from `uv.lock`, installed offline into `/usr/lib/qtgmc-6ui/venv`): `vsjetpack` 2.2.6 and `jetpytools` 3.1.2 (both MIT), plus the dfttest2 module above. Neither is in the official repos. The venv is created with the versioned system interpreter and system site-packages, so `vapoursynth`, `PySide6`, `numpy`, `psutil`, `platformdirs`, `cattrs`, `attrs`, `tomli_w`, `rich` and `typing_extensions` come from pacman. `[tool.uv] exclude-dependencies` in `pyproject.toml` keeps uv from resolving them from PyPI (and from shadowing the system VapourSynth with PyPI wheels).
+Bundled Python packages (pure-Python wheels from PyPI, hashes from `uv.lock`, installed offline into `/usr/lib/qtgmc-6ui/venv`): `vsjetpack` 2.2.7 and `jetpytools` 3.2.0 (both MIT), plus the dfttest2 module above. Neither is in the official repos. The venv is created with the versioned system interpreter and system site-packages, so `vapoursynth`, `PySide6`, `numpy`, `psutil`, `platformdirs`, `cattrs`, `attrs`, `tomli_w`, `rich` and `typing_extensions` come from pacman. `[tool.uv] exclude-dependencies` in `pyproject.toml` keeps uv from resolving them from PyPI (and from shadowing the system VapourSynth with PyPI wheels).
 
 Why bundle Python packages: Arch's guidelines do not forbid a private venv, and nothing in the repos provides vsjetpack/jetpytools. The AUR route would break the no-AUR rule and brings the rebuild-on-every-Python-bump problem described above. The guidelines discourage prebuilt `.whl` as sources; here they are pure-Python, hash-pinned and fetched through `source=()` so the build is offline and reproducible, and the app's own wheel is built from source (`python -m build`).
 
@@ -221,8 +221,8 @@ Single rate, the `faster`, `slower` and `placebo` presets, 4:1:1 and 4:2:2 10-bi
 
 | package | upstream, licence | used for |
 |---|---|---|
-| vsjetpack 2.2.6 | Jaded-Encoding-Thaumaturgy/vs-jetpack, MIT | `vsdeinterlace.QTempGaussMC` (the QTGMC implementation), with `vsaa` (NNEDI3 wrapper), `vskernels` (Catrom), `vsdenoise` (MVTools wrapper, DFTTest), `vsrgtools`, `vsmasktools` and `vsexprtools` underneath. Every master, preview output and doctor smoke test |
-| jetpytools 3.1.2 | Jaded-Encoding-Thaumaturgy/jetpytools, MIT | helper library that vsjetpack is built on |
+| vsjetpack 2.2.7 | Jaded-Encoding-Thaumaturgy/vs-jetpack, MIT | `vsdeinterlace.QTempGaussMC` (the QTGMC implementation), with `vsaa` (NNEDI3 wrapper), `vskernels` (Catrom), `vsdenoise` (MVTools wrapper, DFTTest), `vsrgtools`, `vsmasktools` and `vsexprtools` underneath. Every master, preview output and doctor smoke test |
+| jetpytools 3.2.0 | Jaded-Encoding-Thaumaturgy/jetpytools, MIT | helper library that vsjetpack is built on |
 | dfttest2 11.0.0 | see dfttest2 above | `--denoise` only |
 
 ### Artwork
@@ -251,7 +251,7 @@ Single rate, the `faster`, `slower` and `placebo` presets, 4:1:1 and 4:2:2 10-bi
 | meson, ninja | akarin, resize2, mvutensils (ninja also for dfttest2) |
 | make | znedi3 (upstream Makefile) |
 | cmake | dfttest2 (the CMake project of the PyPI sdist) |
-| Zig 0.16.0 (ziglang.org release tarball in `source=()`, not Arch's `zig`) | zsmooth, offline from a private Zig cache. Arch's zig 0.17 cannot compile zsmooth 0.20.0 and its Zig dependencies (removed `@cImport`, renamed optimize modes), and the repos carry no older zig |
+| Zig 0.16.0 (ziglang.org release tarball in `source=()`, not Arch's `zig`) | zsmooth, offline from a private Zig cache. Arch's zig 0.17 cannot compile zsmooth 0.20.x and its Zig dependencies (removed `@cImport`, renamed optimize modes), and the repos carry no older zig. The unshipped vszip 24 recipe pins Zig 0.17.1 the same way |
 | patch | the zimg patch that resize2 requires |
 | llvm22 | compiling akarin (its meson file accepts LLVM 20 to 22 only) |
 | vapoursynth, python (runtime `depends`, also used by the build) | VapourSynth headers and include path for every plugin build |

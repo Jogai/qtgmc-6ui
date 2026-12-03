@@ -73,7 +73,7 @@ EXTRA_LICENSE_FILES = {
     "vapoursynth-zig-344caabeae1f4168b69ea6975d6ef244583e7c63.tar.gz": ("LICENSE", "zsmooth/vapoursynth-zig-LICENSE"),
     "adworacz-fftw-579b516e6b39a2a96200d248fc3c96d1ad7d9841.tar.gz": ("LICENSE", "zsmooth/fftw-zig-LICENSE"),
     "fftw-3.3.11.tar.gz": ("COPYRIGHT", "zsmooth/fftw-COPYRIGHT"),
-    "vapoursynth_dfttest2_cpu-11.1.0.tar.gz": ("vs-dfttest2/cpu_source/vectorclass/LICENSE",
+    "vapoursynth_dfttest2_cpu-11.2.0.tar.gz": ("vs-dfttest2/cpu_source/vectorclass/LICENSE",
                                                "dfttest2/vectorclass-LICENSE"),
 }
 

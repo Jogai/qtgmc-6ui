@@ -135,9 +135,9 @@
     },
     {
       "name": "zsmooth",
-      "version": "0.20.0",
-      "tag": "0.20.0",
-      "commit": "187ae3011979b8064baf46034a2771b7f018a1c6",
+      "version": "0.20.1",
+      "tag": "0.20.1",
+      "commit": "072b2866ad36dd59d75fefc4b4cd86fa53d8e8d4",
       "upstream": "https://github.com/adworacz/zsmooth",
       "license": "MIT AND GPL-2.0-or-later",
       "license_files": ["LICENSE"],
@@ -147,12 +147,12 @@
       "files": ["libzsmooth.so"],
       "depends": ["glibc"],
       "makedepends": [],
-      "build_system": "zig build with the pinned Zig 0.16.0 release toolchain (not Arch's zig), offline: every dependency tarball is placed in a private zig global cache with 'zig fetch' and checked against the hash in build.zig.zon",
+      "build_system": "zig build with the pinned Zig 0.16.0 release toolchain (not Arch's zig), offline: every dependency tarball is extracted and placed in a private zig global cache with 'zig fetch DIR' and checked against the hash in build.zig.zon",
       "sources": [
         {
-          "filename": "zsmooth-0.20.0.tar.gz",
-          "url": "https://github.com/adworacz/zsmooth/archive/refs/tags/0.20.0.tar.gz",
-          "sha256": "218d141fe0b0e1cac2c6a16f2d653dd2fb4ea6f0b8d0792232dbbe2107469600"
+          "filename": "zsmooth-0.20.1.tar.gz",
+          "url": "https://github.com/adworacz/zsmooth/archive/refs/tags/0.20.1.tar.gz",
+          "sha256": "7049b85bcce770713034879141fdf29c89832e8c1d90d844789b8c6659197684"
         },
         {
           "filename": "vapoursynth-zig-344caabeae1f4168b69ea6975d6ef244583e7c63.tar.gz",
@@ -186,13 +186,13 @@
           "toolchain": "0.16.0"
         }
       ],
-      "notes": "Needed for LosslessMode.POSTSMOOTH (anti-comb repair/remove_grain) and median_blur. Built with a pinned Zig 0.16.0 toolchain tarball, not Arch's zig: Zig 0.17 (Arch extra/zig since 2026-10-20) removed @cImport, the ReleaseFast optimize-mode names and the --global-cache-dir option of zig fetch, so zsmooth 0.20.0 and its zig dependencies do not compile with it, and Arch has no versioned zig package. Target x86_64-linux-gnu, -Dcpu=x86_64 by default (x86_64_v3 / native with QTGMC6UI_MARCH); zig does not use CFLAGS. FFTW (GPL-2.0-or-later) is linked statically, so the shipped binary is GPL-2.0-or-later as a whole."
+      "notes": "Needed for LosslessMode.POSTSMOOTH (anti-comb repair/remove_grain) and median_blur. Built with a pinned Zig 0.16.0 toolchain tarball, not Arch's zig: Zig 0.17 (Arch extra/zig since 2026-10-20) removed @cImport, the ReleaseFast optimize-mode names and the --global-cache-dir option of zig fetch, so zsmooth 0.20.x and its zig dependencies do not compile with it, and Arch has no versioned zig package. Target x86_64-linux-gnu, -Dcpu=x86_64 by default (x86_64_v3 / native with QTGMC6UI_MARCH); zig does not use CFLAGS. FFTW (GPL-2.0-or-later) is linked statically, so the shipped binary is GPL-2.0-or-later as a whole."
     },
     {
       "name": "dfttest2",
-      "version": "11.1.0",
-      "tag": "v11.1.0",
-      "commit": "5bad35779ade0e78d00770e2b55fa32e5358c600",
+      "version": "11.2.0",
+      "tag": "v11.2.0",
+      "commit": "3a49107b55a08aac6f1eca225d7937be0c0afa4e",
       "upstream": "https://github.com/Ichunjo/vs-dfttest2",
       "license": "GPL-2.0-or-later",
       "license_files": ["vs-dfttest2/LICENSE"],
@@ -205,16 +205,16 @@
       "build_system": "cmake (CMakeLists.txt of the vs-wheels PyPI sdist; the git tag has no build system and an empty vectorclass submodule); sse2/avx2/avx512f kernels runtime-dispatched",
       "sources": [
         {
-          "filename": "vapoursynth_dfttest2_cpu-11.1.0.tar.gz",
-          "url": "https://files.pythonhosted.org/packages/13/a6/ab2b5ff13a13584fd46133711747646a525e80fea7703b1c4a4021870976/vapoursynth_dfttest2_cpu-11.1.0.tar.gz",
-          "sha256": "656b91c77b097ac521de89d216be34cea94164c2c7cb51c6baad149981859c49"
+          "filename": "vapoursynth_dfttest2_cpu-11.2.0.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/9a/26/951dfe9ccc9d892d669f2ba28470fe34e3fe0a1a92ba58c5f06d46ed9eb0/vapoursynth_dfttest2_cpu-11.2.0.tar.gz",
+          "sha256": "642f7012eb5c2595efcb0a97016495bfff965ba65cbedaecce212346e8f80927"
         }
       ],
       "python_wheels": [
         {
-          "filename": "dfttest2-11.0.0-py3-none-any.whl",
-          "url": "https://files.pythonhosted.org/packages/cc/97/861b986073c4a44d32d045878c762f13cad76609b6bef8b336faeed688de/dfttest2-11.0.0-py3-none-any.whl",
-          "sha256": "869067bb309a8ffb4f5c5b8fe6a96cca164ac59879502ef4cb029505f8b7e4cc",
+          "filename": "dfttest2-11.1.1-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/46/fb/d3f82eb02bf372890596156381c2b03bce17abe329508ad5231b34d18a8e/dfttest2-11.1.1-py3-none-any.whl",
+          "sha256": "e89f40a20a32ad439e7ecee5aa314f2b3c996695c8d2482eb450524b1fb1dcf2",
           "role": "python module 'dfttest2' imported by vsdenoise.DFTTest; NOT built by build.sh, the venv step installs it (--no-deps)",
           "license": "GPL-3.0-or-later"
         }
@@ -247,9 +247,9 @@
     },
     {
       "name": "vszip",
-      "version": "22.1.0",
-      "tag": "22.1.0",
-      "commit": "beb7a0ab0e4166580b76560ae3f7c7f5e376ac90",
+      "version": "24.0.0",
+      "tag": "24.0.0",
+      "commit": "f6a4c86ee086ad51897796da6e92e6c154e0539c",
       "upstream": "https://github.com/dnjulek/vapoursynth-zip",
       "license": "MIT",
       "license_files": ["LICENSE"],
@@ -259,35 +259,35 @@
       "files": ["libvszip.so"],
       "depends": ["glibc"],
       "makedepends": [],
-      "build_system": "zig build with the pinned Zig 0.16.0 toolchain, offline like zsmooth",
+      "build_system": "zig build with its own pinned Zig 0.17.1 toolchain (zsmooth keeps 0.16.0), offline like zsmooth",
       "sources": [
         {
-          "filename": "vszip-22.1.0.tar.gz",
-          "url": "https://github.com/dnjulek/vapoursynth-zip/archive/refs/tags/22.1.0.tar.gz",
-          "sha256": "2189c343ad0a33bc4f10d8c80280d4dfd7a157f601105e96db30c436523f7513"
+          "filename": "vszip-24.0.0.tar.gz",
+          "url": "https://github.com/dnjulek/vapoursynth-zip/archive/refs/tags/24.0.0.tar.gz",
+          "sha256": "7054dde045c437b4f621397688177fca8fe542b2ada99767b337280a4ec8275a"
         },
         {
-          "filename": "vapoursynth-zig-b87ff61ce680fa5a4cf7d44a9cb4b605c5037432.tar.gz",
-          "url": "https://github.com/dnjulek/vapoursynth-zig/archive/b87ff61ce680fa5a4cf7d44a9cb4b605c5037432.tar.gz",
-          "sha256": "2d5c6104d9b11183eebc65298c36adff60f8dd82128bbcdc76611452d68c5c0c",
+          "filename": "vapoursynth-zig-07137c2f5e336b9cedd9afd74af889ae2cff09d9.tar.gz",
+          "url": "https://github.com/dnjulek/vapoursynth-zig/archive/07137c2f5e336b9cedd9afd74af889ae2cff09d9.tar.gz",
+          "sha256": "a9e53b516cc42e0b442fa0ab2271941eed9eccff5481961780cc45e40c3e2f15",
           "role": "zig dependency 'vapoursynth'",
-          "zig_hash": "vapoursynth-4.0.0-jLYMQ6DjAgDFOODh8tdhWCw0iGHMPKiR4znTJwSyvV36",
+          "zig_hash": "vapoursynth-4.0.0-jLYMQ3PmAgAVuS7eVi3E1g8dbA165g8YgSbFKguenIyS",
           "license": "MIT"
         },
         {
-          "filename": "zigimg-0bbe201a5591219177f2444371c2897746b47774.tar.gz",
-          "url": "https://github.com/zigimg/zigimg/archive/0bbe201a5591219177f2444371c2897746b47774.tar.gz",
-          "sha256": "4f145109a4c4eab3deeb49b1847be9a5826c1c3967a586e879d40e6943c4009c",
+          "filename": "zigimg-083d0304840a3f5fd547c2e2005148a18886c401.tar.gz",
+          "url": "https://github.com/zigimg/zigimg/archive/083d0304840a3f5fd547c2e2005148a18886c401.tar.gz",
+          "sha256": "197fc0f69e7ab2fc7c6890f6407cd0f3525dc2b401a8d421f7c06bd4902a8a6b",
           "role": "zig dependency 'zigimg'",
-          "zig_hash": "zigimg-0.1.0-8_eo2sGbFwCrsBjkTTP-kinCH62m5vmYDHQnQcngFuwh",
+          "zig_hash": "zigimg-0.1.0-8_eo2j1pGAA3ArMKhXcipNR-tdjmeWmByLJhOff2A_X4",
           "license": "MIT"
         },
         {
-          "filename": "zig-x86_64-linux-0.16.0.tar.xz",
-          "url": "https://ziglang.org/download/0.16.0/zig-x86_64-linux-0.16.0.tar.xz",
-          "sha256": "70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00",
-          "role": "build toolchain only, not shipped: official static Zig 0.16.0 release (sha256 from ziglang.org/download/index.json)",
-          "toolchain": "0.16.0"
+          "filename": "zig-x86_64-linux-0.17.1.tar.xz",
+          "url": "https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz",
+          "sha256": "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a",
+          "role": "build toolchain only, not shipped: official static Zig 0.17.1 release (sha256 from ziglang.org/download/index.json)",
+          "toolchain": "0.17.1"
         }
       ],
       "notes": "Extra, not shipped by default: declared dependency of vsjetpack but verified unused by QTGMC with our settings. Recipe kept for later features."

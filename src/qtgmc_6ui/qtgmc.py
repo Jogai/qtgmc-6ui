@@ -1,6 +1,6 @@
 """QTGMC adapter (WP-B): maps MasterSettings to vsdeinterlace.QTempGaussMC.
 
-Pinned implementation: vsjetpack 2.2.6 ``vsdeinterlace.qtgmc.QTempGaussMC``.
+Pinned implementation: vsjetpack 2.2.7 ``vsdeinterlace.qtgmc.QTempGaussMC``.
 Fidelity mapping (verified by research/qtgmc-impl.md):
   field order   -> tff=True/False passed explicitly to bob()/deinterlace()
   double rate   -> .bob(clip, tff=...)
@@ -36,7 +36,7 @@ from typing import Any
 from .errors import ComponentError, ErrorCode, InputError
 from .models import ChromaMode, FieldOrder, MasterSettings, Preset, RateMode
 
-# enum values of QTempGaussMC (vsjetpack 2.2.6), kept as ints so the table is JSON-able
+# enum values of QTempGaussMC (vsjetpack 2.2.7), kept as ints so the table is JSON-able
 SOURCE_MATCH_NONE, SOURCE_MATCH_TWICE_REFINED = 0, 3
 LOSSLESS_NONE, LOSSLESS_POSTSMOOTH = 0, 2
 BACK_BLEND_PRELIMIT, BACK_BLEND_POSTLIMIT, BACK_BLEND_BOTH = 0, 1, 2
