@@ -1,6 +1,6 @@
 # Shared by the zig recipes.  Zig is taken from the pinned official release tarball listed in
 # plugins.json ("toolchain"), not from Arch: zig's language, std and CLI break on every minor
-# release (0.17 cannot build zsmooth 0.20.0), and Arch ships only the newest zig.
+# release, and Arch ships only the newest zig.
 # The build is offline: a private global cache is pre-seeded from the pinned dependency
 # tarballs and every 'zig fetch' result is compared with the zig_hash in plugins.json
 # (= the hash in upstream build.zig.zon).  Cache locations go through the ZIG_*_CACHE_DIR
@@ -13,9 +13,15 @@ zig_setup() {  # <component>
     ZIG=$WORK/zig-toolchain/zig
     [[ $("$ZIG" version) == "$want" ]] || die "zig toolchain $file is not version $want"
     export ZIG_GLOBAL_CACHE_DIR=$WORK/zig-global ZIG_LOCAL_CACHE_DIR=$WORK/zig-local
-    local got
+    # Each dependency is fetched from an extracted directory, not from the archive: Zig 0.17
+    # stores a fetched archive with its top-level directory, so 'zig build' later rehashes the
+    # cached copy to a different (nameless) hash. A directory yields the same cache entry as an
+    # online fetch on every Zig version.
+    local got dir
     while IFS=$'\t' read -r file want; do
-        got=$(cd "$S" && "$ZIG" fetch "$(src_file "$file")")
+        dir=$WORK/zig-deps/${file%%.tar*}
+        unpack "$file" "$dir"
+        got=$(cd "$S" && "$ZIG" fetch "$dir")
         [[ $got == "$want" ]] || die "zig hash of $file is $got, expected $want"
     done < <(manifest zighashes "$1")
 }
