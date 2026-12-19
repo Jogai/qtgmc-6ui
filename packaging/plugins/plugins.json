@@ -73,9 +73,9 @@
     },
     {
       "name": "mvutensils",
-      "version": "10",
-      "tag": "v10",
-      "commit": "4360d2ccfe3dc943c532e9ea7cd39c51dc0fd315",
+      "version": "11",
+      "tag": "v11",
+      "commit": "d7e0c540331e0b9df0dd64905a0f6201ef6f838d",
       "upstream": "https://github.com/myrsloik/mvutensils",
       "license": "GPL-2.0-or-later",
       "license_files": ["LICENSE"],
@@ -83,17 +83,17 @@
       "namespace": "mvu",
       "identifier": "com.vapoursynth.mvutensils",
       "files": ["mvutensils.so"],
-      "depends": ["zimg", "fftw", "gcc-libs", "glibc"],
-      "makedepends": ["meson", "ninja", "zimg", "fftw"],
+      "depends": ["fftw", "gcc-libs", "glibc"],
+      "makedepends": ["meson", "ninja", "fftw"],
       "build_system": "meson, only the baseline target 'mvutensils.so' is built (the .avx2/.zn4 whole-library variants and manifest.vs are skipped)",
       "sources": [
         {
-          "filename": "mvutensils-v10.tar.gz",
-          "url": "https://github.com/myrsloik/mvutensils/archive/refs/tags/v10.tar.gz",
-          "sha256": "d45f44677263a8e68f56c5be7a16322be860145e45b14243b691d0ad4371faad"
+          "filename": "mvutensils-v11.tar.gz",
+          "url": "https://github.com/myrsloik/mvutensils/archive/refs/tags/v11.tar.gz",
+          "sha256": "0dbb3429a9bf9ff00e77cd5e46a83ec29a2b875b496bb32eb892e88dbc5b96c1"
         }
       ],
-      "notes": "vsjetpack 3.x needs v10 or newer (v10 removed the fields/tff arguments); vsjetpack 2.2.x needs v9. The baseline library still runtime-dispatches its AVX2/AVX-512 kernels; with QTGMC6UI_MARCH=x86-64-v3/native the whole library additionally follows -march. Uses Arch's zimg (libzimg.so.2) and fftw (libfftw3f.so.3) at runtime."
+      "notes": "vsjetpack 3.x needs v10 or newer (v10 removed the fields/tff arguments); vsjetpack 2.2.x needs v9. The baseline library still runtime-dispatches its AVX2/AVX-512 kernels; with QTGMC6UI_MARCH=x86-64-v3/native the whole library additionally follows -march. Uses Arch's fftw (libfftw3f.so.3) at runtime; v11 no longer needs zimg."
     },
     {
       "name": "znedi3",

@@ -49,7 +49,7 @@ def test_manifest_consistent() -> None:
     for names in MANIFEST["sets"].values():
         assert set(names) <= set(COMPONENTS)
     # vsjetpack 3.x needs v10 or newer
-    assert COMPONENTS["mvutensils"]["tag"] == "v10"
+    assert COMPONENTS["mvutensils"]["tag"] == "v11"
 
 
 def test_manifest_cli() -> None:

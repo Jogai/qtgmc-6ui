@@ -19,7 +19,7 @@ Runtime `depends` (all from official repos; versions are those seen on 2026-11-0
 | python-platformdirs 4.14.3 | user config and cache base directories (`osdep.config_base`/`cache_base`) |
 | python-cattrs 26.2.1 (pulls python-attrs 26.1.0) | (de)serialisation of every JSON/TOML contract in `models.py` and the strict profile key/type check |
 | python-tomli-w 1.2.0 | writes profile TOML files |
-| fftw, zimg, llvm22-libs, libgcc, libstdc++, glibc | runtime libraries of the bundled plugins |
+| fftw, llvm22-libs, libgcc, libstdc++, glibc | runtime libraries of the bundled plugins |
 | hicolor-icon-theme, bash | icon directory; bash as listed in the PKGBUILD |
 
 Build-only (`makedepends`, official repos): `uv`, `python-build`, `python-hatchling`, `meson`, `ninja`, `cmake`, `make`, `patch`, `llvm22`. Zig is not one of them: zsmooth is built with the pinned official Zig 0.16.0 release tarball, a checksummed `source=()` entry (see below).
@@ -30,7 +30,7 @@ Bundled native VapourSynth plugins (built in `build()`, installed to `/usr/lib/q
 |---|---|---|---|
 | akarin | 1.5.0, GitHub tag (Jaded-Encoding-Thaumaturgy) | LGPL-3.0-only (SwiftShader Reactor: Apache-2.0) | Expr/PropExpr for vsjetpack; not in repos. Built against `llvm22` (its meson refuses llvm 23) |
 | resize2 | 0.5.1, GitHub tag + patched zimg and graphengine (pinned commits) | LGPL-2.1-only (zimg, graphengine: WTFPL) | vskernels bob resizer; needs a patched zimg linked statically, so the repo `zimg` cannot replace it |
-| mvutensils | v10, GitHub tag (myrsloik) | GPL-2.0-or-later | motion analysis for QTempGaussMC. vsjetpack 3.x needs v10 or newer |
+| mvutensils | v11, GitHub tag (myrsloik) | GPL-2.0-or-later | motion analysis for QTempGaussMC. vsjetpack 3.x needs v10 or newer |
 | znedi3 | r3.3, GitHub tag (sekrit-twc) + graphengine, vsxx (pinned commits) + `nnedi3_weights.bin` | GPL-2.0-only (vsxx: LGPL-2.1) | default NNEDI3 bobber; not in repos |
 | zsmooth | 0.20.1, GitHub tag (adworacz), zig deps pinned, FFTW 3.3.11 static | MIT AND GPL-2.0-or-later | repair/removegrain for the lossless stage |
 | dfttest2 | plugin 11.2.0 (PyPI sdist), python module 11.1.1 (PyPI wheel) | GPL-2.0-or-later (module: GPL-3.0-or-later; vectorclass: Apache-2.0) | optional denoise only |
@@ -207,7 +207,7 @@ vsjetpack 3.0 rewrote `QTempGaussMC`, so the synthesised lines differ from maste
 | cattrs (`python-cattrs`, with `python-attrs`) | github.com/python-attrs/cattrs, MIT (attrs: MIT) | `models.to_dict`/`from_dict` for analysis results and their cache, JobSpec/JobResult, DoctorReport, build-info and profiles (Fraction and enum hooks; the JSON stays byte-identical); a second, strict converter rejects unknown keys, wrong types and invalid enum values in profile TOML with path-qualified problems | every command that reads or writes a profile, a job, an analysis (or its cache), the doctor report or build-info |
 | tomli-w (`python-tomli-w`) | github.com/hukkin/tomli-w, MIT | writes profile TOML (`profiles.to_toml`); reading uses the stdlib `tomllib` | `profiles save`/`export`, the GUI profile editor, `profiles show` |
 | platformdirs (`python-platformdirs`) | github.com/tox-dev/platformdirs, MIT | `osdep.config_base`/`cache_base`: the user config and cache directories (`$XDG_CONFIG_HOME` or `~/.config`, `$XDG_CACHE_HOME` or `~/.cache`; relative or blank XDG values are ignored per the XDG spec), unless `QTGMC6UI_CONFIG_DIR`/`QTGMC6UI_CACHE_DIR` override them | every command that reads profiles, the GUI state or a cache (analysis, bestsource index, mux matrix, previews) |
-| zimg, fftw (`zimg`, `fftw`) | sekrit-twc/zimg (WTFPL), fftw.org (GPL-2.0-or-later) | shared libraries of the bundled mvutensils (and zimg of VapourSynth's built-in resize) | with mvutensils, i.e. every QTGMC run |
+| fftw (`fftw`) | fftw.org (GPL-2.0-or-later) | shared library of the bundled mvutensils | with mvutensils, i.e. every QTGMC run |
 | LLVM 22 (`llvm22-libs`) | llvm.org, Apache-2.0 WITH LLVM-exception | JIT compiler behind akarin's Expr | with akarin, i.e. every QTGMC run |
 
 ### Bundled native plugins and their sub-sources
@@ -217,7 +217,7 @@ vsjetpack 3.0 rewrote `QTempGaussMC`, so the synthesised lines differ from maste
 | akarin | Jaded-Encoding-Thaumaturgy/akarin-vapoursynth-plugin, LGPL-3.0-only | JIT expression evaluator (`akarin.Expr`/`PropExpr`). vsjetpack's `norm_expr` and its scene-change detection run through it. Its source tree embeds SwiftShader Reactor (Apache-2.0, the code-generation layer over LLVM) and {fmt} (MIT, used by akarin's text filters) |
 | resize2 | Jaded-Encoding-Thaumaturgy/vapoursynth-resize2, LGPL-2.1-only | resizer with field-aware shifts, used by vskernels for the Catrom bob (the prefilter's draft clip, and the main bobber of `draft`) |
 | resize2 sub-sources: zimg @1ad1895 (patched), graphengine @cb5b2ce | sekrit-twc, WTFPL | the scaling library and its filter-graph engine, compiled statically into libresize2.so; build-time sources only |
-| mvutensils | myrsloik/mvutensils v10, GPL-2.0-or-later | motion estimation and compensation (`mvu.Super`, `Analyse`, `Recalculate`, `Degrain`, `Compensate`), the core of QTGMC's temporal processing |
+| mvutensils | myrsloik/mvutensils v11, GPL-2.0-or-later | motion estimation and compensation (`mvu.Super`, `Analyse`, `Recalculate`, `Degrain`, `Compensate`), the core of QTGMC's temporal processing |
 | znedi3 | sekrit-twc/znedi3, GPL-2.0-only | NNEDI3 neural-network interpolation of the missing field lines; reads `nnedi3_weights.bin` from its own directory |
 | znedi3 sub-sources: graphengine @7bb77a5, vsxx @11eb026 | sekrit-twc, WTFPL / LGPL-2.1 | git submodules of znedi3 (graph engine, C++ wrapper of the VapourSynth API), compiled in; build-time sources only |
 | zsmooth | adworacz/zsmooth, MIT AND GPL-2.0-or-later | `Median`, `Repair`, `RemoveGrain` for the lossless anti-comb step |

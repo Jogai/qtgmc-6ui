@@ -22,7 +22,7 @@ _extra_licenses=('zimg-1ad1895d5ff0bbe69c61243f9996aede713d1b5f.tar.gz|COPYING|r
 
 # BEGIN generated: plugin-deps (packaging/sync-pkgbuild.py from packaging/plugins/plugins.json)
 _plugin_set=all
-_plugin_depends=(fftw libgcc libstdc++ glibc llvm22-libs zimg)
+_plugin_depends=(fftw libgcc libstdc++ glibc llvm22-libs)
 _plugin_makedepends=(cmake llvm22 make meson ninja patch)
 # END generated: plugin-deps
 
@@ -83,9 +83,9 @@ noextract+=('zimg-1ad1895d5ff0bbe69c61243f9996aede713d1b5f.tar.gz')
 source+=('graphengine-cb5b2ce13384ec2491f0c37256ea210034799f69.tar.gz::https://github.com/sekrit-twc/graphengine/archive/cb5b2ce13384ec2491f0c37256ea210034799f69.tar.gz')  # resize2
 sha256sums+=('663bc958094280e3dabfa76a408296a51f5222f56115fd7782eae737edeaa179')
 noextract+=('graphengine-cb5b2ce13384ec2491f0c37256ea210034799f69.tar.gz')
-source+=('mvutensils-v10.tar.gz::https://github.com/myrsloik/mvutensils/archive/refs/tags/v10.tar.gz')  # mvutensils
-sha256sums+=('d45f44677263a8e68f56c5be7a16322be860145e45b14243b691d0ad4371faad')
-noextract+=('mvutensils-v10.tar.gz')
+source+=('mvutensils-v11.tar.gz::https://github.com/myrsloik/mvutensils/archive/refs/tags/v11.tar.gz')  # mvutensils
+sha256sums+=('0dbb3429a9bf9ff00e77cd5e46a83ec29a2b875b496bb32eb892e88dbc5b96c1')
+noextract+=('mvutensils-v11.tar.gz')
 source+=('znedi3-r3.3.tar.gz::https://github.com/sekrit-twc/znedi3/archive/refs/tags/r3.3.tar.gz')  # znedi3
 sha256sums+=('206ac0e98f6152a7dc852e004c00c4294900deea77a6b53102e6e5d50e78f77c')
 noextract+=('znedi3-r3.3.tar.gz')
