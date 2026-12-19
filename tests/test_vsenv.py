@@ -84,7 +84,7 @@ def test_check_abi_messages() -> None:
 def test_runtime_versions() -> None:
     v = vsenv.runtime_versions()
     assert v["vapoursynth"].startswith("R") and v["api"].startswith("R4")
-    assert v["vsjetpack"] == "2.2.7" and v["jetpytools"] == "3.3.2"
+    assert v["vsjetpack"] == "3.0.0" and v["jetpytools"] == "3.3.2"
 
 
 # ----------------------------------------------------------------------------- core (sandbox)

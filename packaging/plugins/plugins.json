@@ -73,9 +73,9 @@
     },
     {
       "name": "mvutensils",
-      "version": "9",
-      "tag": "v9",
-      "commit": "0b76442ef31d6334cf32bbc7d997e7a19bc1816a",
+      "version": "10",
+      "tag": "v10",
+      "commit": "4360d2ccfe3dc943c532e9ea7cd39c51dc0fd315",
       "upstream": "https://github.com/myrsloik/mvutensils",
       "license": "GPL-2.0-or-later",
       "license_files": ["LICENSE"],
@@ -88,12 +88,12 @@
       "build_system": "meson, only the baseline target 'mvutensils.so' is built (the .avx2/.zn4 whole-library variants and manifest.vs are skipped)",
       "sources": [
         {
-          "filename": "mvutensils-v9.tar.gz",
-          "url": "https://github.com/myrsloik/mvutensils/archive/refs/tags/v9.tar.gz",
-          "sha256": "5b4fa7dc6e6278c3bd2acd15be222e253e47c30cfa898619c2a02effd6de7dff"
+          "filename": "mvutensils-v10.tar.gz",
+          "url": "https://github.com/myrsloik/mvutensils/archive/refs/tags/v10.tar.gz",
+          "sha256": "d45f44677263a8e68f56c5be7a16322be860145e45b14243b691d0ad4371faad"
         }
       ],
-      "notes": "PINNED TO v9: v10 removed the fields/tff arguments and vsjetpack 2.2.6 fails with 'AnalyseMany: Function does not take argument(s) named fields'. Bump together with vsjetpack (main has MVUtensils v10 support). The baseline library still runtime-dispatches its AVX2/AVX-512 kernels; with QTGMC6UI_MARCH=x86-64-v3/native the whole library additionally follows -march. Uses Arch's zimg (libzimg.so.2) and fftw (libfftw3f.so.3) at runtime."
+      "notes": "vsjetpack 3.x needs v10 or newer (v10 removed the fields/tff arguments); vsjetpack 2.2.x needs v9. The baseline library still runtime-dispatches its AVX2/AVX-512 kernels; with QTGMC6UI_MARCH=x86-64-v3/native the whole library additionally follows -march. Uses Arch's zimg (libzimg.so.2) and fftw (libfftw3f.so.3) at runtime."
     },
     {
       "name": "znedi3",
@@ -290,7 +290,7 @@
           "toolchain": "0.17.1"
         }
       ],
-      "notes": "Extra, not shipped by default: declared dependency of vsjetpack but verified unused by QTGMC with our settings. Recipe kept for later features."
+      "notes": "Extra, not shipped by default: declared dependency of vsjetpack but verified unused by QTGMC with our settings (vsjetpack 3.0.0: output of every preset is bit-identical without it). Recipe kept for later features."
     }
   ]
 }

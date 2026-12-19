@@ -24,20 +24,20 @@ Runtime `depends` (all from official repos; versions are those seen on 2026-11-0
 
 Build-only (`makedepends`, official repos): `uv`, `python-build`, `python-hatchling`, `meson`, `ninja`, `cmake`, `make`, `patch`, `llvm22`. Zig is not one of them: zsmooth is built with the pinned official Zig 0.16.0 release tarball, a checksummed `source=()` entry (see below).
 
-Bundled native VapourSynth plugins (built in `build()`, installed to `/usr/lib/qtgmc-6ui/plugins`). In the official repos only mvtools, bestsource and deblock exist; vsjetpack 2.x needs none of mvtools (it uses mvutensils), so none of the others are usable here.
+Bundled native VapourSynth plugins (built in `build()`, installed to `/usr/lib/qtgmc-6ui/plugins`). In the official repos only mvtools, bestsource and deblock exist; vsjetpack needs none of mvtools (it uses mvutensils), so none of the others are usable here.
 
 | plugin | version / source | licence | why bundled |
 |---|---|---|---|
 | akarin | 1.5.0, GitHub tag (Jaded-Encoding-Thaumaturgy) | LGPL-3.0-only (SwiftShader Reactor: Apache-2.0) | Expr/PropExpr for vsjetpack; not in repos. Built against `llvm22` (its meson refuses llvm 23) |
 | resize2 | 0.5.1, GitHub tag + patched zimg and graphengine (pinned commits) | LGPL-2.1-only (zimg, graphengine: WTFPL) | vskernels bob resizer; needs a patched zimg linked statically, so the repo `zimg` cannot replace it |
-| mvutensils | v9, GitHub tag (myrsloik) | GPL-2.0-or-later | motion analysis for QTempGaussMC. Pinned to v9: v10 breaks vsjetpack 2.2.x. The recipe applies the `std::isfinite` fix from v10 so that v9 builds with GCC 16 |
+| mvutensils | v10, GitHub tag (myrsloik) | GPL-2.0-or-later | motion analysis for QTempGaussMC. vsjetpack 3.x needs v10 or newer |
 | znedi3 | r3.3, GitHub tag (sekrit-twc) + graphengine, vsxx (pinned commits) + `nnedi3_weights.bin` | GPL-2.0-only (vsxx: LGPL-2.1) | default NNEDI3 bobber; not in repos |
 | zsmooth | 0.20.1, GitHub tag (adworacz), zig deps pinned, FFTW 3.3.11 static | MIT AND GPL-2.0-or-later | repair/removegrain for the lossless stage |
 | dfttest2 | plugin 11.2.0 (PyPI sdist), python module 11.1.1 (PyPI wheel) | GPL-2.0-or-later (module: GPL-3.0-or-later; vectorclass: Apache-2.0) | optional denoise only |
 
 `vivtc` and `vszip` recipes exist in `plugins.json` but are not shipped (not needed at runtime).
 
-Bundled Python packages (pure-Python wheels from PyPI, hashes from `uv.lock`, installed offline into `/usr/lib/qtgmc-6ui/venv`): `vsjetpack` 2.2.7 and `jetpytools` 3.3.2 (both MIT), plus the dfttest2 module above. Neither is in the official repos. The venv is created with the versioned system interpreter and system site-packages, so `vapoursynth`, `PySide6`, `numpy`, `psutil`, `platformdirs`, `cattrs`, `attrs`, `tomli_w`, `rich` and `typing_extensions` come from pacman. `[tool.uv] exclude-dependencies` in `pyproject.toml` keeps uv from resolving them from PyPI (and from shadowing the system VapourSynth with PyPI wheels).
+Bundled Python packages (pure-Python wheels from PyPI, hashes from `uv.lock`, installed offline into `/usr/lib/qtgmc-6ui/venv`): `vsjetpack` 3.0.0 and `jetpytools` 3.3.2 (both MIT), plus the dfttest2 module above. Neither is in the official repos. The venv is created with the versioned system interpreter and system site-packages, so `vapoursynth`, `PySide6`, `numpy`, `psutil`, `platformdirs`, `cattrs`, `attrs`, `tomli_w`, `rich` and `typing_extensions` come from pacman. `[tool.uv] exclude-dependencies` in `pyproject.toml` keeps uv from resolving them from PyPI (and from shadowing the system VapourSynth with PyPI wheels).
 
 Why bundle Python packages: Arch's guidelines do not forbid a private venv, and nothing in the repos provides vsjetpack/jetpytools. The AUR route would break the no-AUR rule and brings the rebuild-on-every-Python-bump problem described above. The guidelines discourage prebuilt `.whl` as sources; here they are pure-Python, hash-pinned and fetched through `source=()` so the build is offline and reproducible, and the app's own wheel is built from source (`python -m build`).
 
@@ -47,7 +47,7 @@ Optional (`optdepends`, official repos): `kvazaar`, `sox`. `x264` and `x265` are
 
 This section says what each upstream project does inside qtgmc-6UI, at which processing stage, and in which scenario. Versions, pins and the repo-versus-bundled decision are in [Dependencies: repo versus bundled](#dependencies-repo-versus-bundled); licence texts are listed under [Licensing](README.md#licensing).
 
-The plugin statements below are measured, not inferred: the project's own graph builder was run on 8-frame trims (the PAL DV reference clip, plus synthetic 4:1:1 and 4:2:2 10-bit clips) for every configuration listed, once with all plugins and once with each bundled plugin removed (2026-10-10, Arch, vsjetpack 2.2.6). Every failure happened while the graph was being built, before any frame was rendered.
+The plugin statements below are measured, not inferred: the project's own graph builder was run on 8-frame trims (the PAL DV reference clip, plus synthetic 4:1:1 and 4:2:2 10-bit clips) for every configuration listed, once with all plugins and once with each bundled plugin removed (2026-10-10 with vsjetpack 2.2.6; the preset, source match, lossless and denoise runs were repeated on 2026-12-19 with vsjetpack 3.0.0 and gave the same table). Every failure happened while the graph was being built, before any frame was rendered.
 
 ### How the pieces fit
 
@@ -185,6 +185,14 @@ CLI process (deint, run-job)
 
 Single rate, the `faster`, `slower` and `placebo` presets, 4:1:1 and 4:2:2 10-bit sources need no plugin beyond the default configuration. Even so, the app refuses to start a job if any of akarin, resize2, mvutensils, znedi3 or zsmooth is missing, because `build-info.json` marks them required. `qtgmc-6ui analyze` uses only ffprobe and ffmpeg. The preview's source and fields modes use only bestsource and VapourSynth's built-in `std`/`resize`; output mode builds the same graph as the master (with source match on and no denoise).
 
+### Output compared with vsjetpack 2.2.7
+
+vsjetpack 3.0 rewrote `QTempGaussMC`, so the synthesised lines differ from masters made with qtgmc-6ui 0.4.x; the original field lines stay bit-identical with lossless on. Measured on the first 100 frames of five progressive 704x576 60p sequences (Xiph city, crew, harbour, soccer, ice), interlaced and deinterlaced again, against the true lines:
+
+- Source match on (the default): no meaningful change. Preset `slower` moves between -0.08 and +0.09 dB luma PSNR per clip.
+- `--no-source-match`: sharper than before, more so with the slower presets, because 3.0 scales the sharpening radius with the temporal radius. `placebo` keeps 90 % of the vertical detail energy of the truth (was 75 %) and loses 1.2 dB PSNR on average; `slower` 80 % (was 74 %) and 0.4 dB.
+- Encoding speed is the same.
+
 ### Runtime, official repositories
 
 | project | upstream, licence | used for | scenario |
@@ -209,7 +217,7 @@ Single rate, the `faster`, `slower` and `placebo` presets, 4:1:1 and 4:2:2 10-bi
 | akarin | Jaded-Encoding-Thaumaturgy/akarin-vapoursynth-plugin, LGPL-3.0-only | JIT expression evaluator (`akarin.Expr`/`PropExpr`). vsjetpack's `norm_expr` and its scene-change detection run through it. Its source tree embeds SwiftShader Reactor (Apache-2.0, the code-generation layer over LLVM) and {fmt} (MIT, used by akarin's text filters) |
 | resize2 | Jaded-Encoding-Thaumaturgy/vapoursynth-resize2, LGPL-2.1-only | resizer with field-aware shifts, used by vskernels for the Catrom bob (the prefilter's draft clip, and the main bobber of `draft`) |
 | resize2 sub-sources: zimg @1ad1895 (patched), graphengine @cb5b2ce | sekrit-twc, WTFPL | the scaling library and its filter-graph engine, compiled statically into libresize2.so; build-time sources only |
-| mvutensils | myrsloik/mvutensils v9, GPL-2.0-or-later | motion estimation and compensation (`mvu.Super`, `Analyse`, `Recalculate`, `Degrain`, `Compensate`), the core of QTGMC's temporal processing |
+| mvutensils | myrsloik/mvutensils v10, GPL-2.0-or-later | motion estimation and compensation (`mvu.Super`, `Analyse`, `Recalculate`, `Degrain`, `Compensate`), the core of QTGMC's temporal processing |
 | znedi3 | sekrit-twc/znedi3, GPL-2.0-only | NNEDI3 neural-network interpolation of the missing field lines; reads `nnedi3_weights.bin` from its own directory |
 | znedi3 sub-sources: graphengine @7bb77a5, vsxx @11eb026 | sekrit-twc, WTFPL / LGPL-2.1 | git submodules of znedi3 (graph engine, C++ wrapper of the VapourSynth API), compiled in; build-time sources only |
 | zsmooth | adworacz/zsmooth, MIT AND GPL-2.0-or-later | `Median`, `Repair`, `RemoveGrain` for the lossless anti-comb step |
@@ -221,9 +229,9 @@ Single rate, the `faster`, `slower` and `placebo` presets, 4:1:1 and 4:2:2 10-bi
 
 | package | upstream, licence | used for |
 |---|---|---|
-| vsjetpack 2.2.7 | Jaded-Encoding-Thaumaturgy/vs-jetpack, MIT | `vsdeinterlace.QTempGaussMC` (the QTGMC implementation), with `vsaa` (NNEDI3 wrapper), `vskernels` (Catrom), `vsdenoise` (MVTools wrapper, DFTTest), `vsrgtools`, `vsmasktools` and `vsexprtools` underneath. Every master, preview output and doctor smoke test |
+| vsjetpack 3.0.0 | Jaded-Encoding-Thaumaturgy/vs-jetpack, MIT | `vsdeinterlace.QTempGaussMC` (the QTGMC implementation), with `vsaa` (NNEDI3 wrapper), `vskernels` (Catrom), `vsdenoise` (MVTools wrapper, DFTTest), `vsrgtools`, `vsmasktools` and `vsexprtools` underneath. Every master, preview output and doctor smoke test |
 | jetpytools 3.3.2 | Jaded-Encoding-Thaumaturgy/jetpytools, MIT | helper library that vsjetpack is built on |
-| dfttest2 11.0.0 | see dfttest2 above | `--denoise` only |
+| dfttest2 11.1.1 | see dfttest2 above | `--denoise` only |
 
 ### Artwork
 

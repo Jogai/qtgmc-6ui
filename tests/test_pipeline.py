@@ -141,7 +141,7 @@ def test_reference_master(env: Path, reference_clip: Path) -> None:
     assert res.outputs[0].frames == REFERENCE_FRAMES_BOBBED
     assert res.effective_master is not None and res.effective_master.preset == Preset.SLOWER
     assert res.effective_master.field_order == FieldOrderChoice.BFF
-    assert res.qtgmc_kwargs["lossless_mode"] == 2 and res.warnings == []
+    assert res.qtgmc_kwargs["lossless__mode"] == "POSTSMOOTH" and res.warnings == []
     assert res.average_fps > 0
 
     info = ffprobe_json(str(out))

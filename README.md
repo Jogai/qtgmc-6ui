@@ -11,7 +11,7 @@ QTGMC deinterlacing for archival video on Arch Linux, with a Qt6 GUI and a scrip
 
 qtgmc-6UI is an application for restoring interlaced archival video: VHS, Hi8 and Video8 captures, DV, DVD, HDV and AVCHD. It has a Qt6 GUI and a scriptable CLI on top of the same core, so you do not write VapourSynth scripts yourself. A file is analysed first (field order, and whether it is truly interlaced, telecined, mixed or progressive), then deinterlaced with QTGMC, by default to double rate. The result is an FFV1 master, with the original audio tracks copied unchanged, in which the original field lines are copied back unchanged and only the missing lines are synthesised. Viewing copies (H.264, HEVC and others, from editable profiles) are encoded from that master, and the original file is never modified.
 
-Deinterlacing is done by `vsdeinterlace.QTempGaussMC` from vsjetpack 2.2.7, because havsfunc no longer contains QTGMC (r34 removed it, and the last working tag, r33, targets very old plugins). Telecined and mixed material is blocked unless you force it, because it needs IVTC with another tool, and the field order is never guessed.
+Deinterlacing is done by `vsdeinterlace.QTempGaussMC` from vsjetpack 3.0.0, because havsfunc no longer contains QTGMC (r34 removed it, and the last working tag, r33, targets very old plugins). Telecined and mixed material is blocked unless you force it, because it needs IVTC with another tool, and the field order is never guessed.
 
 The package has no AUR dependencies and no `-git` sources. Official Arch packages are used where they exist, and everything else is built from pinned upstream sources with sha256 checksums. It keeps working until a pin is deliberately bumped, and when an Arch update does require a rebuild it says so (see "doctor and the ABI story").
 
@@ -127,7 +127,7 @@ The app icon uses the pictogram `video-movies-set-equipment` from [Pixel free ic
 
 - Depending on your opinion of AI generated works.
 - akarin needs LLVM 20 to 22. If Arch drops `llvm22`, the package can be neither built nor installed until akarin is bumped. `llvm22-libs` is a large runtime dependency (about 150 MB).
-- Python minor or VapourSynth release bumps need a rebuild (`pkgrel` bump). mvutensils is pinned at v9 until vsjetpack supports v10; both must be bumped together.
+- Python minor or VapourSynth release bumps need a rebuild (`pkgrel` bump). vsjetpack and mvutensils are pinned; check a bump of either against the other.
 - x86_64 only.
 - No IVTC; telecined and mixed material is blocked by default.
 - The preset table is the project's own (vsjetpack has no presets), mapped from havsfunc's table. Output is not expected to be identical to classic QTGMC.

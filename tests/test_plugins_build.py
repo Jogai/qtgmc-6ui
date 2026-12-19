@@ -48,8 +48,8 @@ def test_manifest_consistent() -> None:
             assert filenames.setdefault(s["filename"], s["sha256"]) == s["sha256"], s["filename"]
     for names in MANIFEST["sets"].values():
         assert set(names) <= set(COMPONENTS)
-    # mvutensils v10 breaks vsjetpack 2.2.6
-    assert COMPONENTS["mvutensils"]["tag"] == "v9"
+    # vsjetpack 3.x needs v10 or newer
+    assert COMPONENTS["mvutensils"]["tag"] == "v10"
 
 
 def test_manifest_cli() -> None:
@@ -91,8 +91,8 @@ for f in sys.argv[4:]:
     core.std.LoadPlugin(f)
 from vsdeinterlace import QTempGaussMC
 clip = core.bs.VideoSource(sys.argv[2], cachepath=sys.argv[3])[100:104]
-out = QTempGaussMC(source_match_mode=QTempGaussMC.SourceMatchMode.TWICE_REFINED,
-                   lossless_mode=QTempGaussMC.LosslessMode.POSTSMOOTH).bob(clip, tff=False)
+out = QTempGaussMC(source_match__iterations=3,
+                   lossless__mode=QTempGaussMC.LosslessMode.POSTSMOOTH).bob(clip, tff=False)
 fields = core.std.SeparateFields(clip, tff=False)
 bad = 0
 for n in range(out.num_frames):

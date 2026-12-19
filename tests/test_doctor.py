@@ -27,7 +27,7 @@ def test_doctor_no_load(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
     assert _check(rep, "python_abi").status == Status.OK and _check(rep, "vapoursynth_abi").status == Status.OK
     assert _check(rep, "vapoursynth_core").status == Status.SKIP
     assert _check(rep, "tool:ffmpeg").status == Status.OK and _check(rep, "tool:ffprobe").status == Status.OK
-    assert _check(rep, "pypkg:vsjetpack").detail == "2.2.7"
+    assert _check(rep, "pypkg:vsjetpack").detail == "3.0.0"
     assert _check(rep, "locale").status == Status.OK
     assert rep.ok and re.fullmatch(r"R\d+", rep.runtime["vapoursynth"])  # whatever Arch ships
     assert rep.environment["filesystem_encoding"].lower().replace("-", "") == "utf8"

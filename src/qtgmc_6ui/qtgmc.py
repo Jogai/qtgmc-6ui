@@ -1,29 +1,30 @@
 """QTGMC adapter (WP-B): maps MasterSettings to vsdeinterlace.QTempGaussMC.
 
-Pinned implementation: vsjetpack 2.2.7 ``vsdeinterlace.qtgmc.QTempGaussMC``.
+Pinned implementation: vsjetpack 3.0.0 ``vsdeinterlace.qtgmc.QTempGaussMC``.  Its keyword
+arguments are ``<stage>__<argument>``; the keys used here are those names.
 Fidelity mapping (verified by research/qtgmc-impl.md):
   field order   -> tff=True/False passed explicitly to bob()/deinterlace()
   double rate   -> .bob(clip, tff=...)
   single rate   -> .bob(clip, tff=...)[::2]   (NEVER fps_divisor=2 with default shutter angle)
-  source match  -> source_match_mode=SourceMatchMode.TWICE_REFINED
-  lossless      -> lossless_mode=LosslessMode.POSTSMOOTH (mode 1 is NOT lossless)
-  denoise off   -> default (denoise_mode IDENTIFY, noise_restore 0)
-  denoise on    -> denoise_mode=DENOISE, denoise_func=DFTTest(sigma), denoise_tr=1
+  source match  -> source_match__iterations=3 (twice refined)
+  lossless      -> lossless__mode=POSTSMOOTH (PRESHARPEN is NOT lossless)
+  denoise off   -> default (full_denoise False, noise_restore 0)
+  denoise on    -> denoise__full_denoise=True, denoise__func=DFTTest(sigma), denoise__tr=1
                    (requires dfttest2; lossless then re-weaves DENOISED fields: warn)
 
 Presets: QTempGaussMC has none; PRESET_TABLE holds this project's table, derived from
 havsfunc's table (havsfunc/havsfunc.py @ aa79ebc9eb; the preset arrays are at lines
 919-942 of that file, not 413-437 as older notes say) with the mapping in
 research/qtgmc-impl.md §1:
-  TR0 -> prefilter_tr, TR1 -> basic_tr, TR2 -> final_tr,
-  Rep0 -> prefilter_mask_shimmer_args.erosion_distance, Rep2 -> final_mask_shimmer_args.erosion_distance,
-  NNSize/NNeurons -> NNEDI3(nsize, nns) ("bobber"), BlockSize/Overlap -> analyze_blksize/analyze_overlap
-  (overlap is the blksize divisor), SLRad -> sharpen_limit_radius, Sbb -> back_blend_mode (0 = sigma 0).
+  TR0 -> prefilter__tr, TR1 -> basic__tr, TR2 -> final__tr,
+  Rep0 -> prefilter__mask_shimmer_args.erosion_distance, Rep2 -> final__mask_shimmer_args.erosion_distance,
+  NNSize/NNeurons -> NNEDI3(nsize, nns) (basic__bobber), BlockSize/Overlap -> analyze__blksize/analyze__overlap
+  (overlap is the blksize divisor), SLRad -> sharpen_limit__radius, Sbb -> back_blend__mode (0 = NONE).
 havsfunc columns used: placebo, very slow, slower, slow, medium, fast, faster, draft (draft's
 "Bob" interpolator becomes a Catrom bob).  havsfunc rules kept: final_tr is at least 1 with
 source match; sharpness limiting is left off with source match (the library default).
 
-``build_kwargs`` returns a JSON-able description (enums as ints, the bobber and the denoiser
+``build_kwargs`` returns a JSON-able description (enums by name, the bobber and the denoiser
 as small dicts) that is stored in JobResult.qtgmc_kwargs and rendered by graph.script_text;
 ``materialize_kwargs`` turns it into real QTempGaussMC keyword arguments.
 """
@@ -36,33 +37,26 @@ from typing import Any
 from .errors import ComponentError, ErrorCode, InputError
 from .models import ChromaMode, FieldOrder, MasterSettings, Preset, RateMode
 
-# enum values of QTempGaussMC (vsjetpack 2.2.7), kept as ints so the table is JSON-able
-SOURCE_MATCH_NONE, SOURCE_MATCH_TWICE_REFINED = 0, 3
-LOSSLESS_NONE, LOSSLESS_POSTSMOOTH = 0, 2
-BACK_BLEND_PRELIMIT, BACK_BLEND_POSTLIMIT, BACK_BLEND_BOTH = 0, 1, 2
-DENOISE_IDENTIFY, DENOISE_DENOISE = 0, 1
+SOURCE_MATCH_TWICE_REFINED = 3  # source_match iterations
+BACK_BLEND = {0: "NONE", 1: "PRELIMIT", 2: "POSTLIMIT", 3: "BOTH"}  # havsfunc Sbb -> BackBlendMode
 
 HD_BLKSIZE_WIDTH = 1100  # havsfunc: block size 32 above this width
 
 
 def _entry(tr0: int, tr1: int, tr2: int, rep0: int, rep2: int, bobber: Any, slrad: int, sbb: int,
            blksize: int, overlap: int) -> dict[str, Any]:
-    e: dict[str, Any] = {
-        "prefilter_tr": tr0,
-        "basic_tr": tr1,
-        "final_tr": tr2,
-        "prefilter_mask_shimmer_args": {"erosion_distance": rep0},
-        "final_mask_shimmer_args": {"erosion_distance": rep2},
-        "bobber": bobber,
-        "analyze_blksize": blksize,
-        "analyze_overlap": overlap,
-        "sharpen_limit_radius": slrad,
+    return {
+        "prefilter__tr": tr0,
+        "basic__tr": tr1,
+        "final__tr": tr2,
+        "prefilter__mask_shimmer_args": {"erosion_distance": rep0},
+        "final__mask_shimmer_args": {"erosion_distance": rep2},
+        "basic__bobber": bobber,
+        "analyze__blksize": blksize,
+        "analyze__overlap": overlap,
+        "sharpen_limit__radius": slrad,
+        "back_blend__mode": BACK_BLEND[sbb],
     }
-    if sbb == 0:
-        e["back_blend_sigma"] = 0
-    else:
-        e["back_blend_mode"] = {1: BACK_BLEND_PRELIMIT, 2: BACK_BLEND_POSTLIMIT, 3: BACK_BLEND_BOTH}[sbb]
-    return e
 
 
 def _nnedi3(nsize: int, nns: int) -> dict[str, Any]:
@@ -80,7 +74,7 @@ PRESET_TABLE: dict[Preset, dict[str, Any]] = {
     Preset.VERY_SLOW: _entry(2, 2, 2, 4, 4, _nnedi3(1, 2), 1, 1, 16, 2),
     Preset.PLACEBO: _entry(2, 2, 3, 4, 4, _nnedi3(1, 2), 3, 3, 16, 2),
 }
-PRESET_TABLE[Preset.DRAFT]["sharpen_strength"] = 0  # havsfunc draft: SMode 0
+PRESET_TABLE[Preset.DRAFT]["sharpen__strength"] = 0  # havsfunc draft: SMode 0
 
 PRESET_ORDER: tuple[Preset, ...] = tuple(PRESET_TABLE)
 
@@ -98,65 +92,50 @@ def build_kwargs(settings: MasterSettings, preset: Preset, width: int, height: i
     """Final QTempGaussMC(**kwargs) as a JSON-able dict; HD uses blksize 32 like havsfunc (width > 1100)."""
     kw: dict[str, Any] = {k: (dict(v) if isinstance(v, dict) else v) for k, v in PRESET_TABLE[preset].items()}
     if width > HD_BLKSIZE_WIDTH:
-        kw["analyze_blksize"] = max(int(kw["analyze_blksize"]), 32)
+        kw["analyze__blksize"] = max(int(kw["analyze__blksize"]), 32)
     if settings.source_match:
-        kw["source_match_mode"] = SOURCE_MATCH_TWICE_REFINED
-        kw["final_tr"] = max(int(kw["final_tr"]), 1)
+        kw["source_match__iterations"] = SOURCE_MATCH_TWICE_REFINED
+        kw["final__tr"] = max(int(kw["final__tr"]), 1)
         # havsfunc disables sharpness limiting with source match; the library default does too
-        kw.pop("sharpen_limit_radius", None)
+        kw.pop("sharpen_limit__radius", None)
     else:
-        kw["source_match_mode"] = SOURCE_MATCH_NONE
-    kw["lossless_mode"] = LOSSLESS_POSTSMOOTH if settings.lossless else LOSSLESS_NONE
+        kw["source_match__iterations"] = 0
+    kw["lossless__mode"] = "POSTSMOOTH" if settings.lossless else "NONE"
     if settings.denoise_sigma > 0:
-        kw["denoise_mode"] = DENOISE_DENOISE
-        kw["denoise_tr"] = 1
-        kw["denoise_func"] = {"dfttest": {"sigma": float(settings.denoise_sigma)}}
+        kw["denoise__full_denoise"] = True
+        kw["denoise__tr"] = 1
+        kw["denoise__func"] = {"dfttest": {"sigma": float(settings.denoise_sigma)}}
     return kw
 
 
-# QTempGaussMC.__init__ dispatches kwargs by method-name prefix in a fixed order and
-# "sharpen_" is matched before "sharpen_limit_", so sharpen_limit_* must be set by calling
-# the stage method after construction (see construct()).
-POST_CALL_KEYS: dict[str, tuple[str, str]] = {"sharpen_limit_radius": ("sharpen_limit", "radius")}
+# kwargs whose value is the name of a member of an enum nested in QTempGaussMC
+ENUM_KEYS: dict[str, str] = {"lossless__mode": "LosslessMode", "back_blend__mode": "BackBlendMode"}
 
 
 def materialize_kwargs(kwargs: dict[str, Any]) -> dict[str, Any]:
-    """JSON description -> real QTempGaussMC keyword arguments (imports vsjetpack lazily).
-    Keys in POST_CALL_KEYS are left out; ``construct()`` applies them."""
+    """JSON description -> real QTempGaussMC keyword arguments (imports vsjetpack lazily)."""
     from vsdeinterlace import QTempGaussMC
 
     out: dict[str, Any] = {}
     for k, v in kwargs.items():
-        if k in POST_CALL_KEYS:
-            continue
-        if k == "bobber":
-            out["basic_bobber"] = _make_bobber(v)
-        elif k == "denoise_func":
+        if k == "basic__bobber":
+            out[k] = _make_bobber(v)
+        elif k == "denoise__func":
             from vsdenoise import DFTTest
 
             out[k] = DFTTest(**v["dfttest"])
-        elif k == "source_match_mode":
-            out[k] = QTempGaussMC.SourceMatchMode(v)
-        elif k == "lossless_mode":
-            out[k] = QTempGaussMC.LosslessMode(v)
-        elif k == "back_blend_mode":
-            out[k] = QTempGaussMC.BackBlendMode(v)
-        elif k == "denoise_mode":
-            out[k] = QTempGaussMC.NoiseProcessMode(v)
+        elif k in ENUM_KEYS:
+            out[k] = getattr(QTempGaussMC, ENUM_KEYS[k])[v]
         else:
             out[k] = dict(v) if isinstance(v, dict) else v
     return out
 
 
 def construct(kwargs: dict[str, Any]) -> Any:
-    """QTempGaussMC from a build_kwargs() description, incl. the post-construction stage calls."""
+    """QTempGaussMC from a build_kwargs() description."""
     from vsdeinterlace import QTempGaussMC
 
-    q = QTempGaussMC(**materialize_kwargs(kwargs))
-    for key, (method, arg) in POST_CALL_KEYS.items():
-        if key in kwargs:
-            getattr(q, method)(**{arg: kwargs[key]})
-    return q
+    return QTempGaussMC(**materialize_kwargs(kwargs))
 
 
 def _make_bobber(spec: dict[str, Any]) -> Any:

@@ -1,5 +1,3 @@
 {
-  "mvutensils": {"seen": "v10", "reason": "v10 breaks vsjetpack 2.2.x; moves with the vsjetpack 3.0 port"},
-  "zig": {"seen": "0.17.1", "reason": "zsmooth 0.20.1's build.zig does not compile with Zig 0.17 (vszip has its own 0.17.1 pin)"},
-  "vsjetpack": {"seen": "3.0.0", "reason": "3.0 is the QTempGaussMC rewrite (needs mvutensils v10; vszip 24 is pinned already); the port is roadmap item 6"}
+  "zig": {"seen": "0.17.1", "reason": "zsmooth 0.20.1's build.zig does not compile with Zig 0.17 (vszip has its own 0.17.1 pin)"}
 }

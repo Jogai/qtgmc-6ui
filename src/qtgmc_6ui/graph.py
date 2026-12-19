@@ -296,32 +296,19 @@ def script_text(analysis: AnalysisResult, settings: MasterSettings) -> str:
         lines.append("clip = core.resize.Point(clip, format=clip.format.replace(subsampling_w=1).id)  # 4:1:1 -> 4:2:2 (mvu.Super)")
     lines.append(f"# preset {preset.value}")
     items = []
-    post_calls = []
     for k, val in kwargs.items():
-        if k in qtgmc.POST_CALL_KEYS:
-            method, arg = qtgmc.POST_CALL_KEYS[k]
-            post_calls.append(f"qtgmc.{method}({arg}={_py(val)})  # sharpen_ prefix clashes in __init__")
-        elif k == "bobber":
-            if "nnedi3" in val:
-                a = ", ".join(f"{kk}={vv!r}" for kk, vv in val["nnedi3"].items())
-                items.append(f"basic_bobber=NNEDI3({a})")
-            else:
-                items.append("basic_bobber=Catrom()")
-        elif k == "denoise_func":
-            items.append(f"denoise_func=DFTTest(sigma={val['dfttest']['sigma']!r})")
+        if k == "basic__bobber":
+            name, args = next(iter(val.items()))
+            cls = {"nnedi3": "NNEDI3", "catrom": "Catrom"}[name]
+            items.append(f"{k}={cls}({', '.join(f'{kk}={vv!r}' for kk, vv in args.items())})")
+        elif k == "denoise__func":
+            items.append(f"{k}=DFTTest(sigma={val['dfttest']['sigma']!r})")
             lines.insert(4, "from vsdenoise import DFTTest")
-        elif k == "source_match_mode":
-            items.append(f"source_match_mode=QTempGaussMC.SourceMatchMode({val})")
-        elif k == "lossless_mode":
-            items.append(f"lossless_mode=QTempGaussMC.LosslessMode({val})")
-        elif k == "back_blend_mode":
-            items.append(f"back_blend_mode=QTempGaussMC.BackBlendMode({val})")
-        elif k == "denoise_mode":
-            items.append(f"denoise_mode=QTempGaussMC.NoiseProcessMode({val})")
+        elif k in qtgmc.ENUM_KEYS:
+            items.append(f"{k}=QTempGaussMC.{qtgmc.ENUM_KEYS[k]}.{val}")
         else:
             items.append(f"{k}={_py(val)}")
     lines.append("qtgmc = QTempGaussMC(\n    " + ",\n    ".join(items) + ",\n)")
-    lines.extend(post_calls)
     lines.append(f"out = qtgmc.bob(clip, tff={tff})")
     if settings.rate == RateMode.SINGLE:
         lines.append("out = out[::2]  # single rate: keep the frame of the first field (never fps_divisor=2)")

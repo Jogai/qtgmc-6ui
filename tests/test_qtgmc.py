@@ -18,29 +18,29 @@ def test_preset_table_complete() -> None:
     assert set(qtgmc.PRESET_TABLE) == set(Preset)
     assert len(qtgmc.PRESET_ORDER) == 8
     for p, e in qtgmc.PRESET_TABLE.items():
-        for key in ("prefilter_tr", "basic_tr", "final_tr", "prefilter_mask_shimmer_args", "final_mask_shimmer_args",
-                    "bobber", "analyze_blksize", "analyze_overlap"):
+        for key in ("prefilter__tr", "basic__tr", "final__tr", "prefilter__mask_shimmer_args", "final__mask_shimmer_args",
+                    "basic__bobber", "analyze__blksize", "analyze__overlap"):
             assert key in e, (p, key)
-        assert set(e["bobber"]) & {"nnedi3", "catrom"}
+        assert set(e["basic__bobber"]) & {"nnedi3", "catrom"}
 
 
 def test_preset_values_follow_havsfunc() -> None:
     t = qtgmc.PRESET_TABLE
     # havsfunc.py @ aa79ebc9eb lines 919-942: TR0 TR1 TR2 Rep0 Rep2 NNSize NNeurons
-    assert (t[Preset.PLACEBO]["prefilter_tr"], t[Preset.PLACEBO]["basic_tr"], t[Preset.PLACEBO]["final_tr"]) == (2, 2, 3)
-    assert (t[Preset.SLOWER]["prefilter_tr"], t[Preset.SLOWER]["basic_tr"], t[Preset.SLOWER]["final_tr"]) == (2, 2, 1)
-    assert (t[Preset.MEDIUM]["basic_tr"], t[Preset.MEDIUM]["final_tr"]) == (1, 1)
-    assert t[Preset.FAST]["final_tr"] == 0 and t[Preset.FASTER]["prefilter_tr"] == 1
-    assert t[Preset.DRAFT]["prefilter_tr"] == 0 and t[Preset.DRAFT]["sharpen_strength"] == 0
-    assert t[Preset.SLOWER]["bobber"] == {"nnedi3": {"nsize": 1, "nns": 1}}
-    assert t[Preset.MEDIUM]["bobber"] == {"nnedi3": {"nsize": 5, "nns": 1}}
-    assert t[Preset.PLACEBO]["bobber"] == {"nnedi3": {"nsize": 1, "nns": 2}}
-    assert t[Preset.FASTER]["analyze_blksize"] == 32 and t[Preset.DRAFT]["analyze_overlap"] == 4
-    assert t[Preset.PLACEBO]["prefilter_mask_shimmer_args"] == {"erosion_distance": 4}
-    assert t[Preset.MEDIUM]["prefilter_mask_shimmer_args"] == {"erosion_distance": 3}
-    assert t[Preset.FASTER]["prefilter_mask_shimmer_args"] == {"erosion_distance": 0}
-    assert t[Preset.PLACEBO]["back_blend_mode"] == qtgmc.BACK_BLEND_BOTH and t[Preset.SLOWER]["back_blend_mode"] == qtgmc.BACK_BLEND_PRELIMIT
-    assert t[Preset.SLOW]["back_blend_sigma"] == 0
+    assert (t[Preset.PLACEBO]["prefilter__tr"], t[Preset.PLACEBO]["basic__tr"], t[Preset.PLACEBO]["final__tr"]) == (2, 2, 3)
+    assert (t[Preset.SLOWER]["prefilter__tr"], t[Preset.SLOWER]["basic__tr"], t[Preset.SLOWER]["final__tr"]) == (2, 2, 1)
+    assert (t[Preset.MEDIUM]["basic__tr"], t[Preset.MEDIUM]["final__tr"]) == (1, 1)
+    assert t[Preset.FAST]["final__tr"] == 0 and t[Preset.FASTER]["prefilter__tr"] == 1
+    assert t[Preset.DRAFT]["prefilter__tr"] == 0 and t[Preset.DRAFT]["sharpen__strength"] == 0
+    assert t[Preset.SLOWER]["basic__bobber"] == {"nnedi3": {"nsize": 1, "nns": 1}}
+    assert t[Preset.MEDIUM]["basic__bobber"] == {"nnedi3": {"nsize": 5, "nns": 1}}
+    assert t[Preset.PLACEBO]["basic__bobber"] == {"nnedi3": {"nsize": 1, "nns": 2}}
+    assert t[Preset.FASTER]["analyze__blksize"] == 32 and t[Preset.DRAFT]["analyze__overlap"] == 4
+    assert t[Preset.PLACEBO]["prefilter__mask_shimmer_args"] == {"erosion_distance": 4}
+    assert t[Preset.MEDIUM]["prefilter__mask_shimmer_args"] == {"erosion_distance": 3}
+    assert t[Preset.FASTER]["prefilter__mask_shimmer_args"] == {"erosion_distance": 0}
+    assert t[Preset.PLACEBO]["back_blend__mode"] == "BOTH" and t[Preset.SLOWER]["back_blend__mode"] == "PRELIMIT"
+    assert t[Preset.SLOW]["back_blend__mode"] == "NONE"
 
 
 def test_default_preset_by_resolution() -> None:
@@ -53,23 +53,23 @@ def test_default_preset_by_resolution() -> None:
 
 def test_build_kwargs_fidelity_mapping() -> None:
     kw = qtgmc.build_kwargs(MasterSettings(), Preset.SLOWER, 720, 576)
-    assert kw["source_match_mode"] == 3 and kw["lossless_mode"] == 2
-    assert "denoise_mode" not in kw and "denoise_func" not in kw
-    assert "sharpen_limit_radius" not in kw  # library default (0) with source match, like havsfunc
-    assert kw["analyze_blksize"] == 16
+    assert kw["source_match__iterations"] == 3 and kw["lossless__mode"] == "POSTSMOOTH"
+    assert "denoise__full_denoise" not in kw and "denoise__func" not in kw
+    assert "sharpen_limit__radius" not in kw  # library default (no limiting) with source match, like havsfunc
+    assert kw["analyze__blksize"] == 16
     # TR2 at least 1 with source match (havsfunc rule), FAST has 0 in the table
-    assert qtgmc.build_kwargs(MasterSettings(), Preset.FAST, 720, 576)["final_tr"] == 1
-    assert qtgmc.build_kwargs(MasterSettings(source_match=False), Preset.FAST, 720, 576)["final_tr"] == 0
+    assert qtgmc.build_kwargs(MasterSettings(), Preset.FAST, 720, 576)["final__tr"] == 1
+    assert qtgmc.build_kwargs(MasterSettings(source_match=False), Preset.FAST, 720, 576)["final__tr"] == 0
     off = qtgmc.build_kwargs(MasterSettings(source_match=False, lossless=False), Preset.SLOWER, 720, 576)
-    assert off["source_match_mode"] == 0 and off["lossless_mode"] == 0 and off["sharpen_limit_radius"] == 1
+    assert off["source_match__iterations"] == 0 and off["lossless__mode"] == "NONE" and off["sharpen_limit__radius"] == 1
     # HD block size
-    assert qtgmc.build_kwargs(MasterSettings(), Preset.SLOWER, 1440, 1080)["analyze_blksize"] == 32
-    assert qtgmc.build_kwargs(MasterSettings(), Preset.FASTER, 1920, 1080)["analyze_blksize"] == 32
+    assert qtgmc.build_kwargs(MasterSettings(), Preset.SLOWER, 1440, 1080)["analyze__blksize"] == 32
+    assert qtgmc.build_kwargs(MasterSettings(), Preset.FASTER, 1920, 1080)["analyze__blksize"] == 32
     # denoise
     dn = qtgmc.build_kwargs(MasterSettings(denoise_sigma=4), Preset.SLOWER, 720, 576)
-    assert dn["denoise_mode"] == 1 and dn["denoise_func"] == {"dfttest": {"sigma": 4.0}} and dn["denoise_tr"] == 1
+    assert dn["denoise__full_denoise"] is True and dn["denoise__func"] == {"dfttest": {"sigma": 4.0}} and dn["denoise__tr"] == 1
     # table not mutated
-    assert "source_match_mode" not in qtgmc.PRESET_TABLE[Preset.SLOWER]
+    assert "source_match__iterations" not in qtgmc.PRESET_TABLE[Preset.SLOWER]
     import json
 
     json.dumps(kw)
@@ -108,15 +108,18 @@ def test_materialize_kwargs(vscore) -> None:
     from vsdeinterlace import QTempGaussMC
 
     q = qtgmc.construct(qtgmc.build_kwargs(MasterSettings(), Preset.PLACEBO, 720, 576))
-    assert q.source_match_mode == QTempGaussMC.SourceMatchMode.TWICE_REFINED
+    assert q.source_match_iterations == 3
     assert q.lossless_mode == QTempGaussMC.LosslessMode.POSTSMOOTH
     assert q.basic_bobber.nsize == 1 and q.basic_bobber.nns == 2
-    assert q.final_tr == 3 and q.backblend_mode == QTempGaussMC.BackBlendMode.BOTH
-    assert q.sharpen_strength == 0 and q.sharpen_limit_radius == 0
+    assert q.final_tr == 3 and q.back_blend_mode == QTempGaussMC.BackBlendMode.BOTH
+    assert q.sharpen_strength == 0 and q.sharpen_limit_mode == QTempGaussMC.SharpenLimitMode.NONE
     for p in Preset:
         for sm in (True, False):
             q = qtgmc.construct(qtgmc.build_kwargs(MasterSettings(source_match=sm), p, 720, 576))
-            assert q.sharpen_limit_radius == (0 if sm else qtgmc.PRESET_TABLE[p]["sharpen_limit_radius"])
+            if sm:
+                assert q.sharpen_limit_mode == QTempGaussMC.SharpenLimitMode.NONE
+            else:
+                assert q.sharpen_limit_radius == qtgmc.PRESET_TABLE[p]["sharpen_limit__radius"]
 
 
 @pytest.mark.needs_qtgmc

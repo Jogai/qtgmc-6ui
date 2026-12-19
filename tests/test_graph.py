@@ -36,7 +36,7 @@ def test_script_text_is_standalone(monkeypatch: pytest.MonkeyPatch, tmp_path) ->
     s = graph.script_text(a, MasterSettings(rate=RateMode.SINGLE))
     assert "core.std.LoadPlugin('" in s and "libbestsource.so" in s and "libakarin.so" in s
     assert "SetFieldBased(clip, 1)" in s and "tff=False" in s
-    assert "SourceMatchMode(3)" in s and "LosslessMode(2)" in s and "out[::2]" in s
+    assert "source_match__iterations=3" in s and "lossless__mode=QTempGaussMC.LosslessMode.POSTSMOOTH" in s and "out[::2]" in s
     assert "NNEDI3(nsize=1, nns=1)" in s and "set_output()" in s
     compile(s, "script.vpy", "exec")
     a.classification.field_order = None
@@ -117,7 +117,7 @@ def test_build_reference_trimmed(vscore, reference_clip, tmp_path) -> None:
     assert g.frames_out == 16 and (g.fps_num, g.fps_den) == (50, 1)
     assert g.y4m_ok and g.width == 720 and g.height == 576 and g.format_name == "YUV420P8"
     assert g.source.num_frames == 274 and g.source.get_frame(0).props["_FieldBased"] == 1
-    assert g.qtgmc_kwargs["source_match_mode"] == 3
+    assert g.qtgmc_kwargs["source_match__iterations"] == 3
     assert g.color_range == "" and g.chroma_location == "topleft" and g.warnings == []  # DV: untagged range, top-left siting
     assert compare_fields(g.source[100:108], g.clip, tff=False).ok
     # post hook runs after deinterlacing
