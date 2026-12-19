@@ -37,7 +37,7 @@ Bundled native VapourSynth plugins (built in `build()`, installed to `/usr/lib/q
 
 `vivtc` and `vszip` recipes exist in `plugins.json` but are not shipped (not needed at runtime).
 
-Bundled Python packages (pure-Python wheels from PyPI, hashes from `uv.lock`, installed offline into `/usr/lib/qtgmc-6ui/venv`): `vsjetpack` 2.2.7 and `jetpytools` 3.2.0 (both MIT), plus the dfttest2 module above. Neither is in the official repos. The venv is created with the versioned system interpreter and system site-packages, so `vapoursynth`, `PySide6`, `numpy`, `psutil`, `platformdirs`, `cattrs`, `attrs`, `tomli_w`, `rich` and `typing_extensions` come from pacman. `[tool.uv] exclude-dependencies` in `pyproject.toml` keeps uv from resolving them from PyPI (and from shadowing the system VapourSynth with PyPI wheels).
+Bundled Python packages (pure-Python wheels from PyPI, hashes from `uv.lock`, installed offline into `/usr/lib/qtgmc-6ui/venv`): `vsjetpack` 2.2.7 and `jetpytools` 3.3.2 (both MIT), plus the dfttest2 module above. Neither is in the official repos. The venv is created with the versioned system interpreter and system site-packages, so `vapoursynth`, `PySide6`, `numpy`, `psutil`, `platformdirs`, `cattrs`, `attrs`, `tomli_w`, `rich` and `typing_extensions` come from pacman. `[tool.uv] exclude-dependencies` in `pyproject.toml` keeps uv from resolving them from PyPI (and from shadowing the system VapourSynth with PyPI wheels).
 
 Why bundle Python packages: Arch's guidelines do not forbid a private venv, and nothing in the repos provides vsjetpack/jetpytools. The AUR route would break the no-AUR rule and brings the rebuild-on-every-Python-bump problem described above. The guidelines discourage prebuilt `.whl` as sources; here they are pure-Python, hash-pinned and fetched through `source=()` so the build is offline and reproducible, and the app's own wheel is built from source (`python -m build`).
 
@@ -222,7 +222,7 @@ Single rate, the `faster`, `slower` and `placebo` presets, 4:1:1 and 4:2:2 10-bi
 | package | upstream, licence | used for |
 |---|---|---|
 | vsjetpack 2.2.7 | Jaded-Encoding-Thaumaturgy/vs-jetpack, MIT | `vsdeinterlace.QTempGaussMC` (the QTGMC implementation), with `vsaa` (NNEDI3 wrapper), `vskernels` (Catrom), `vsdenoise` (MVTools wrapper, DFTTest), `vsrgtools`, `vsmasktools` and `vsexprtools` underneath. Every master, preview output and doctor smoke test |
-| jetpytools 3.2.0 | Jaded-Encoding-Thaumaturgy/jetpytools, MIT | helper library that vsjetpack is built on |
+| jetpytools 3.3.2 | Jaded-Encoding-Thaumaturgy/jetpytools, MIT | helper library that vsjetpack is built on |
 | dfttest2 11.0.0 | see dfttest2 above | `--denoise` only |
 
 ### Artwork

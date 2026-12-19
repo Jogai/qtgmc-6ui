@@ -119,9 +119,9 @@ noextract+=('dfttest2-11.1.1-py3-none-any.whl')
 # END generated: plugin-sources
 
 # BEGIN generated: python (packaging/sync-pkgbuild.py from uv.lock)
-source+=('jetpytools-3.2.0-py3-none-any.whl::https://files.pythonhosted.org/packages/c3/13/c0241774de10eddb51c7b7c92b9c21d6af130989ffa36d7bdb63dd290f87/jetpytools-3.2.0-py3-none-any.whl')  # jetpytools 3.2.0
-sha256sums+=('848594ca3eba0e8d1fd3a87ade3a05956c056172cbc0ac914e0920aa1befbe85')
-noextract+=('jetpytools-3.2.0-py3-none-any.whl')
+source+=('jetpytools-3.3.2-py3-none-any.whl::https://files.pythonhosted.org/packages/db/74/a26f07ec55a6dfdcdd0635a324b2cd7d5f53066f272bbf6ce9d5d47c1037/jetpytools-3.3.2-py3-none-any.whl')  # jetpytools 3.3.2
+sha256sums+=('f1db42348d2276fac6c42c6742c786d6a51d26c9933d94525e02531e65033983')
+noextract+=('jetpytools-3.3.2-py3-none-any.whl')
 source+=('vsjetpack-2.2.7-py3-none-any.whl::https://files.pythonhosted.org/packages/4e/e7/63b370224de373056584873285b07ac1cffe2d6bb72a212255d4a2edfa81/vsjetpack-2.2.7-py3-none-any.whl')  # vsjetpack 2.2.7
 sha256sums+=('2ec71bc8ddacf9daaf724c2ce3b3ae609de3785404901c1cff6df334956374f7')
 noextract+=('vsjetpack-2.2.7-py3-none-any.whl')

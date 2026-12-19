@@ -16,7 +16,7 @@ authors = [{ name = "jogai" }]
 # only holds the bundled pure-python closure: vsjetpack + jetpytools.
 dependencies = [
     "vsjetpack==2.2.7",
-    "jetpytools==3.2.0",
+    "jetpytools==3.3.2",
     "platformdirs>=4",  # osdep: user config/cache dirs (Arch: python-platformdirs)
     "psutil>=5",  # osdep: process liveness (Arch: python-psutil)
     "cattrs>=24",  # models: (de)serialisation, strict profile check (Arch: python-cattrs)

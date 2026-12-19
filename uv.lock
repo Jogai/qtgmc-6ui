@@ -21,11 +21,11 @@ excludes = [
 
 [[package]]
 name = "jetpytools"
-version = "3.2.0"
+version = "3.3.2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/87/37/6c941547913727f6479464d557d35a0b38574d2d1047bc09285e076bcdfc/jetpytools-3.2.0.tar.gz", hash = "sha256:d40b52b97e0e891bd827b1d8452f6da1da78f90b1ea814bc21c2117c864a6a79", size = 28585, upload-time = "2026-10-10T19:20:43.677Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/58/8e/a2bac7aff00b0016ba0ceba14cd407dc5755de92581f07bb13ec08a14d1b/jetpytools-3.3.2.tar.gz", hash = "sha256:d15134ceb3fd5a6472d62f7afcd7425699ccdcff8cb63e6026ad95d9f98e67b5", size = 29328, upload-time = "2026-12-04T23:55:31.016Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c3/13/c0241774de10eddb51c7b7c92b9c21d6af130989ffa36d7bdb63dd290f87/jetpytools-3.2.0-py3-none-any.whl", hash = "sha256:848594ca3eba0e8d1fd3a87ade3a05956c056172cbc0ac914e0920aa1befbe85", size = 32979, upload-time = "2026-10-10T19:20:42.051Z" },
+    { url = "https://files.pythonhosted.org/packages/db/74/a26f07ec55a6dfdcdd0635a324b2cd7d5f53066f272bbf6ce9d5d47c1037/jetpytools-3.3.2-py3-none-any.whl", hash = "sha256:f1db42348d2276fac6c42c6742c786d6a51d26c9933d94525e02531e65033983", size = 33464, upload-time = "2026-12-04T23:55:29.825Z" },
 ]
 
 [[package]]
@@ -39,7 +39,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "cattrs", specifier = ">=24" },
-    { name = "jetpytools", specifier = "==3.2.0" },
+    { name = "jetpytools", specifier = "==3.3.2" },
     { name = "platformdirs", specifier = ">=4" },
     { name = "psutil", specifier = ">=5" },
     { name = "tomli-w", specifier = ">=1" },
