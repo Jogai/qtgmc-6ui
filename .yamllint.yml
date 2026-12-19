@@ -1,0 +1,10 @@
+# yamllint for .github (run by ci.yml)
+extends: default
+
+rules:
+  line-length: disable  # run: blocks hold shell commands
+  document-start: disable
+  truthy:
+    check-keys: false  # the workflow key "on"
+  comments:
+    min-spaces-from-content: 1  # "uses: owner/action@sha # v1.2.3"

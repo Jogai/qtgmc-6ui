@@ -105,3 +105,25 @@ skip_empty = true
 # 62 % measured by the CI tests; raise it when coverage grows, never lower it to make a run pass
 fail_under = 60
 exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "\\.\\.\\.$"]
+
+[tool.typos.files]
+ignore-hidden = false
+# recorded ffmpeg output and hash lists, not our spelling
+extend-exclude = [".git/", ".gitleaks.toml", "tests/data/", "uv.lock"]
+
+[tool.typos.default]
+extend-ignore-re = ['"zig_hash": "[^"]+"', "SHA256:[A-Za-z0-9+/]+", "ssh-ed25519 [A-Za-z0-9+/=]+"]
+
+[tool.typos.default.extend-identifiers]
+sxl = "sxl"  # sox layout in the profile editor
+VAS = "VAS"  # type column of "ffmpeg -encoders"
+
+[tool.typos.default.extend-words]
+abitrate = "abitrate"  # audio bitrate
+alls = "alls"  # ffmpeg noise filter option
+caf = "caf"  # Core Audio Format
+fo = "fo"  # field order
+undet = "undet"  # undetermined (idet)
+
+[tool.typos.type.py.extend-words]
+pn = "pn"  # "PNGs" splits into PN + Gs

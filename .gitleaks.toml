@@ -1,0 +1,8 @@
+# gitleaks configuration (run by ci.yml over the whole history)
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Zig's public minisign key (ziglang.org/download), used to verify the toolchains"
+regexTarget = "match"
+regexes = ['''RWSGOq2NVecA2UPNdBUZykf1CCb147pkmdtYxgb3Ti\+JO/wCYvhbAb/U''']

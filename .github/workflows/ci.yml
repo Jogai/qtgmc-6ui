@@ -25,7 +25,9 @@ jobs:
     env:
       UV_LINK_MODE: copy
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Lint
         run: |
@@ -33,6 +35,10 @@ jobs:
           uvx ruff@0.17.6 check .
           uvx --from actionlint-py==1.7.12.25 actionlint
           uvx --from shellcheck-py==0.11.0.1 shellcheck --severity=warning packaging/*.sh packaging/qtgmc-6ui.launcher
+          uvx yamllint@1.38.0 --strict .github .yamllint.yml
+          uvx typos@1.53.0
+          # workflow security; the online audits run weekly in upstream-checks.yml
+          uvx zizmor@1.33.1 --offline .github
 
       - name: Lockfile and generated PKGBUILD blocks
         run: |
@@ -70,3 +76,24 @@ jobs:
           assert not missing and len(profiles) >= 7, (missing, len(profiles))
           print(f"wheel ok: {len(names)} files, {len(profiles)} built-in profiles")
           PY
+
+  secrets:
+    name: No secrets in the history
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: gitleaks
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v$VERSION/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SHA256  gitleaks.tar.gz" | sha256sum -c -
+          tar xzf gitleaks.tar.gz gitleaks
+          ./gitleaks git --redact --no-banner --verbose "$GITHUB_WORKSPACE"

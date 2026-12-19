@@ -2,8 +2,9 @@
 """Compare the pinned versions with the newest upstream releases: check-upstream.py [--report FILE].
 
 Looks at the primary source of every plugin in plugins.json (newest stable git tag of its upstream
-repository), the pinned Zig toolchain (ziglang.org) and the Python packages pinned in
-pyproject.toml / the dfttest2 wheel (PyPI). A newer version that holds.json lists as already
+repository), the pinned Zig toolchain (ziglang.org), the Python packages pinned in
+pyproject.toml / the dfttest2 wheel (PyPI) and the GitHub actions pinned by commit in
+.github/workflows (their version is the comment after the SHA). A newer version that holds.json lists as already
 looked at ("seen") is shown as held with its reason and does not count; a version newer than the
 seen one counts again. Prints a markdown table, writes it to FILE and, in GitHub Actions, sets
 the step output ``news`` to the number of unheld newer versions. Always exits 0 unless a lookup
@@ -65,7 +66,11 @@ def items() -> list[tuple[str, str, str, Callable[[], str | None]]]:
             m = re.match(r"([A-Za-z0-9_]+)-([0-9][^-]*)-", w["filename"])
             if m:
                 rows.append((m[1], m[2], "PyPI", lambda n=m[1]: pypi_newest(n)))
-    rows = list({(r[0], r[1]): r for r in rows}.values())  # Zig is pinned by two components
+    for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        for action, tag in re.findall(r"uses: ([\w.-]+/[\w.-]+)@[0-9a-f]{40} # (v\S+)", wf.read_text(encoding="utf-8")):
+            url = f"https://github.com/{action}"
+            rows.append((action, tag, url, lambda u=url: stable_newest(git_tags(u + ".git"))))
+    rows = list({(r[0], r[1]): r for r in rows}.values())  # Zig and the actions are pinned in several places
     deps = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
     for d in deps:
         if m := re.fullmatch(r"([A-Za-z0-9_.-]+)==([0-9][^\s;]*)", d):

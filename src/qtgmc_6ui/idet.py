@@ -190,7 +190,7 @@ def analyze_windows(
     """Run the plain idet pass for every window (no classification yet).
 
     ``frames`` of each result is the number of frames idet actually counted
-    (ffmpeg reports one more than ``-frames:v`` on seeked windows).
+    (ffmpeg reports one more than ``-frames:v`` when the window starts with a seek).
     """
     out: list[IdetWindow] = []
     total = len(windows)
